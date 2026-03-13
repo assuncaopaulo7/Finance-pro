@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Pro - Dashboard Financeiro</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="ph ph-chart-pie-slice icon-logo"></i>
+                <h2>Finance Pro</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <i class="ph ph-check-circle"></i> Início
+                </a>
+                <a href="#" class="nav-item" data-view="metas">
+                    <i class="ph ph-target"></i> Metas
+                </a>
+                <a href="#" class="nav-item" data-view="historico">
+                    <i class="ph ph-clock-counter-clockwise"></i> Histórico
+                </a>
+                
+                <div class="nav-section-title">RELATÓRIOS</div>
+                <a href="#" class="nav-item" data-view="relatorios">
+                    <i class="ph ph-chart-line-up"></i> Relatório Mensal
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item" data-view="conta"><i class="ph ph-user"></i> Minha Conta</a>
+                <a href="#" class="nav-item" data-view="ajuda"><i class="ph ph-question"></i> Ajuda</a>
+                <a href="#" class="nav-item text-negative" id="btnLogout" style="color: #ef4444;"><i class="ph ph-sign-out"></i> Sair</a>
+                
+                <div class="user-profile">
+                    <div class="avatar">
+                        <img src="https://ui-avatars.com/api/?name=Marcos+Assunção&background=0A592D&color=fff" alt="User">
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="authUserName">Carregando...</span>
+                        <span class="user-email" id="authUserEmail">...</span>
+                    </div>
+                    <i class="ph ph-dots-three-vertical"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <i class="ph ph-sidebar-simple toggle-sidebar"></i>
+                    <h1>Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <span class="brand-text">Finance Pro</span>
+
+                    <button class="btn btn-primary" id="btnNewTransaction">
+                        <i class="ph ph-plus"></i> Nova Movimentação
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-scroll">
+                
+                <!-- view: DASHBOARD -->
+                <div class="view-section active" id="view-dashboard">
+                    <!-- Top 4 Summary Cards -->
+                    <section class="summary-cards">
+                        <!-- Balance Card -->
+                        <div class="card summary-card border-top-green">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="ph ph-wallet icon-bg-green"></i>
+                                    <span>Saldo Total</span>
+                                    <i class="ph ph-info info-icon"></i>
+                                </div>
+                            </div>
+                            <h2 class="card-value" id="valTotalBalance">€ 0,00</h2>
+                        </div>
+
+                        <!-- Income Card -->
+                        <div class="card summary-card border-top-lightgreen">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="ph ph-arrow-down-left icon-bg-lightgreen"></i>
+                                    <span>Receitas</span>
+                                </div>
+                            </div>
+                            <h2 class="card-value" id="valIncome">€ 0,00</h2>
+                        </div>
+
+                        <!-- Expenses Card -->
+                        <div class="card summary-card border-top-red">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="ph ph-arrow-up-right icon-bg-red"></i>
+                                    <span>Despesas</span>
+                                </div>
+                            </div>
+                            <h2 class="card-value" id="valExpenses">€ 0,00</h2>
+                        </div>
+
+                        <!-- Transactions Card -->
+                        <div class="card summary-card border-top-blue">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="ph ph-receipt icon-bg-blue"></i>
+                                    <span>Movimentações</span>
+                                </div>
+                            </div>
+                            <h2 class="card-value" id="valTransactionCount">0</h2>
+                        </div>
+                    </section>
+
+                    <!-- Bottom Chart Cards -->
+                    <section class="charts-section" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px;">
+                        <!-- Chart 1: Financial Flow -->
+                        <div class="card chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <h3>Fluxo Financeiro</h3>
+                                    <p>Receitas vs Despesas</p>
+                                </div>
+                            </div>
+                            <div class="chart-container" style="position: relative; height: 280px; width: 100%;">
+                                <canvas id="balanceChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Spending Limit -->
+                        <div class="card chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <h3>Limite de Gastos</h3>
+                                    <p>Gasto mensal vs Limite</p>
+                                </div>
+                            </div>
+                            <div class="chart-container" style="position: relative; height: 280px; width: 100%;">
+                                <canvas id="limitChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Dashboard Goals -->
+                        <div class="card goals-summary-card" style="display: flex; flex-direction: column;">
+                            <div class="flex-between" style="margin-bottom: 16px;">
+                                <h3>Metas</h3>
+                                <button class="btn btn-text text-primary" onclick="document.querySelector('[data-view=\'metas\']').click()" style="padding: 0; font-size: 13px;">Ver Todas</button>
+                            </div>
+                            <div id="dashboardGoalsList" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;">
+                                <!-- Populated dynamically -->
+                                <p class="text-neutral" style="font-size: 14px; text-align: center; margin-top: 32px;">Carregando...</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Balance History Chart (Full Width) -->
+                    <section style="margin-top: 24px;">
+                        <div class="card">
+                            <div class="chart-header">
+                                <div>
+                                    <h3>Histórico do Mês</h3>
+                                    <p>Evolução diária do seu saldo</p>
+                                </div>
+                            </div>
+                            <div class="chart-container" style="position: relative; height: 320px; width: 100%;">
+                                <canvas id="historyChart"></canvas>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- view: METAS -->
+                <div class="view-section" id="view-metas">
+                    <div class="flex-between" style="margin-bottom: 24px;">
+                        <h2>Minhas Metas</h2>
+                        <button class="btn btn-primary" id="btnNewGoal"><i class="ph ph-plus"></i> Nova Meta</button>
+                    </div>
+
+                    <!-- Monthly Spending Limit Card -->
+                    <div class="card" style="margin-bottom: 32px; border-left: 4px solid #3BC1D8;">
+                        <div class="flex-between" style="flex-wrap: wrap; gap: 16px;">
+                            <div>
+                                <h3 style="margin-bottom: 4px;"><i class="ph ph-target" style="margin-right: 8px;"></i> Limite de Gastos Mensal</h3>
+                                <p class="text-neutral">Defina o máximo que deseja gastar cada mês.</p>
+                            </div>
+                            <div class="flex-between" style="gap: 12px; flex: 1; min-width: 300px; justify-content: flex-end;">
+                                <div class="form-group" style="margin-bottom: 0; flex: 1; max-width: 200px;">
+                                    <input type="number" id="spendingLimitInput" class="form-control" placeholder="Ex: 2000">
+                                </div>
+                                <button class="btn btn-primary" id="btnSaveLimit" style="background-color: #3BC1D8; color: white; padding: 10px 20px;">Salvar Limite</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="goals-list" id="goalsList" style="display: grid; gap: 24px;">
+                        <!-- Goals dynamically loaded here -->
+                    </div>
+                </div>
+
+                <!-- view: HISTORICO -->
+                <div class="view-section" id="view-historico">
+                    <h2>Histórico Completo</h2>
+                    <br>
+                    <div class="card">
+                        <div class="transactions-list" id="historyList">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- view: RELATORIOS -->
+                <div class="view-section" id="view-relatorios">
+                    <div class="flex-between" style="margin-bottom: 24px;">
+                        <h2>Relatório Mensal</h2>
+                        <select class="custom-select" id="reportMonthSelect">
+                        </select>
+                    </div>
+                    <div class="summary-cards" style="margin-bottom: 24px;">
+                        <div class="card summary-card border-top-lightgreen">
+                            <h2 class="card-value" id="reportIncome">€ 0,00</h2>
+                            <div class="card-footer text-positive">Receitas do Mês</div>
+                        </div>
+                        <div class="card summary-card border-top-red">
+                            <h2 class="card-value" id="reportExpenses">€ 0,00</h2>
+                            <div class="card-footer text-negative">Despesas do Mês</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Movimentações do Mês Selecionado</h3>
+                        <br>
+                        <div class="transactions-list" id="reportList"></div>
+                    </div>
+                </div>
+                
+                <!-- view: CONTA -->
+                <div class="view-section" id="view-conta">
+                    <div class="profile-layout">
+                        <!-- Profile Card -->
+                        <div class="card profile-card">
+                            <div class="profile-header-info">
+                                <div class="avatar-wrapper">
+                                    <img src="https://ui-avatars.com/api/?name=Marcos+Assunção&background=0A592D&color=fff" alt="User" id="profileAvatar">
+                                    <div class="avatar-edit-overlay" id="btnChangeAvatar">
+                                        <i class="ph ph-camera"></i>
+                                    </div>
+                                    <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
+                                </div>
+                                <div class="profile-name-role">
+                                    <h2 id="profileNameDisplay">Marcos Assunção</h2>
+                                    <button class="btn btn-primary" id="btnConfirmPhoto" style="display: none; padding: 6px 12px; font-size: 12px; margin-top: 8px; background: #0A592D;">
+                                        <i class="ph ph-check"></i> Confirmar Foto
+                                    </button>
+                                    <p class="text-neutral" style="font-size: 13px; margin-top: 4px;"><i class="ph ph-map-pin"></i> <span id="dispLocationHeader">Brasil</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Personal Info Card -->
+                        <div class="card info-card">
+                            <div class="flex-between" style="margin-bottom: 24px; border-bottom: 1px solid var(--clr-border); padding-bottom: 16px;">
+                                <h3 style="color: var(--clr-primary);">Informações Pessoais</h3>
+                                <button class="btn btn-primary" id="btnEditProfile" style="background: #f97316;">
+                                    Editar <i class="ph ph-pencil-simple" style="margin-left: 4px;"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="info-grid" id="profileViewMode">
+                                <div class="info-group">
+                                    <label class="text-muted">Nome</label>
+                                    <p class="info-value" id="dispName">Marcos Assunção</p>
+                                </div>
+                                <div class="info-group">
+                                    <label class="text-muted">E-mail</label>
+                                    <p class="info-value" id="dispEmail">marcos@email.com</p>
+                                </div>
+                                <div class="info-group">
+                                    <label class="text-muted">Localização</label>
+                                    <p class="info-value" id="dispLocation">Brasil</p>
+                                </div>
+                            </div>
+
+                            <form id="profileEditMode" style="display: none;">
+                                <div class="info-grid">
+                                    <div class="form-group">
+                                        <label>Nome</label>
+                                        <input type="text" class="form-control" id="editName" value="Marcos Assunção">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>E-mail</label>
+                                        <input type="email" class="form-control" id="editEmail" value="marcos@email.com" readonly style="background: #f1f5f9; cursor: not-allowed;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Localização</label>
+                                        <input type="text" class="form-control" id="editLocation" value="Brasil">
+                                    </div>
+                                </div>
+                                <div class="flex-between" style="margin-top: 16px;">
+                                    <button type="button" class="btn btn-outline" id="btnCancelEdit">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Danger Zone -->
+                        <div class="card" style="margin-top: 24px; border: 1px solid #fee2e2; background-color: #fef2f2;">
+                            <div style="padding: 24px;">
+                                <h3 style="color: #991b1b; margin-bottom: 8px;">Zona de Perigo</h3>
+                                <p style="color: #b91c1c; font-size: 14px; margin-bottom: 16px;">
+                                    Ao clicar no botão abaixo, todas as suas transações e metas serão apagadas permanentemente. Esta ação não pode ser desfeita.
+                                </p>
+                                <button class="btn" id="btnResetData" style="background-color: #dc2626; color: white; display: flex; align-items: center; gap: 8px; justify-content: center; padding: 10px 20px;">
+                                    <i class="ph ph-trash"></i> Limpar Todos os Dados
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- view: AJUDA -->
+                <div class="view-section" id="view-ajuda">
+                    <div class="help-layout">
+                        <div class="help-header">
+                            <h2>Central de Ajuda & Tutorial</h2>
+                            <p class="text-neutral">Aprenda a dominar suas finanças com o Finance Pro</p>
+                        </div>
+
+                        <div class="help-grid">
+                            <!-- Início -->
+                            <div class="card help-card">
+                                <div class="help-icon-wrapper bg-lightgreen">
+                                    <i class="ph ph-check-circle"></i>
+                                </div>
+                                <h3>1. Dashboard (Início)</h3>
+                                <p>Visualize seu <strong>Saldo Total</strong>, receitas e despesas do mês atual. O gráfico de rosca mostra a proporção entre o que entra e o que sai.</p>
+                                <ul class="help-steps">
+                                    <li>Veja o contador de movimentações.</li>
+                                    <li>Confira o resumo rápido de suas Metas.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Metas -->
+                            <div class="card help-card">
+                                <div class="help-icon-wrapper bg-lightblue" style="background: #dbeafe; color: #3b82f6;">
+                                    <i class="ph ph-target"></i>
+                                </div>
+                                <h3>2. Gestão de Metas</h3>
+                                <p>Crie objetivos financeiros claros. Organize seu dinheiro para sonhos de longo prazo.</p>
+                                <ul class="help-steps">
+                                    <li>Clique em <strong>Nova Meta</strong> para começar.</li>
+                                    <li>Use o botão <strong>Adicionar Fundos</strong> para poupar.</li>
+                                    <li>Acompanhe a barra de progresso até chegar em 100%.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Movimentações -->
+                            <div class="card help-card">
+                                <div class="help-icon-wrapper bg-lightred">
+                                    <i class="ph ph-plus"></i>
+                                </div>
+                                <h3>3. Movimentações</h3>
+                                <p>Registre cada centavo. Classifique como <strong>Receita</strong>, <strong>Gasto Fixo</strong> ou <strong>Gasto Variável</strong>.</p>
+                                <ul class="help-steps">
+                                    <li>Use o botão no topo para abrir o formulário.</li>
+                                    <li>Ganhos aumentam o saldo; Gastos subtraem.</li>
+                                    <li>Fundos em Metas são subtraídos do saldo livre automaticamente.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Relatórios -->
+                            <div class="card help-card">
+                                <div class="help-icon-wrapper" style="background: #fef9c3; color: #a16207;">
+                                    <i class="ph ph-chart-line-up"></i>
+                                </div>
+                                <h3>4. Relatórios e Histórico</h3>
+                                <p>Reflita sobre seus hábitos. Filtre suas transações por mês.</p>
+                                <ul class="help-steps">
+                                    <li>Filtre o mês desejado na aba Relatórios.</li>
+                                    <li>Use o Histórico para deletar registros errados.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+    <!-- Goal Modal -->
+    <div class="modal-overlay" id="goalModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Nova Meta</h3>
+                <button class="btn-close" id="btnCloseGoalModal"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="goalForm">
+                    <div class="form-group">
+                        <label>Título da Meta</label>
+                        <input type="text" class="form-control" id="goalTitleInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor a Atingir (€)</label>
+                        <input type="number" class="form-control" id="goalAmountInput" step="0.01" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" id="btnCancelGoalModal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar Meta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Funds Modal -->
+    <div class="modal-overlay" id="fundsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Adicionar Fundos</h3>
+                <button class="btn-close" id="btnCloseFundsModal"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="fundsForm">
+                    <input type="hidden" id="fundsGoalId">
+                    <div class="form-group">
+                        <label>Valor a Adicionar (€)</label>
+                        <input type="number" class="form-control" id="fundsAmountInput" step="0.01" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" id="btnCancelFundsModal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Adicionar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for New Transaction -->
+    <div class="modal-overlay" id="transactionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Adicionar Movimentação</h2>
+                <button class="btn-close" id="btnCloseModal"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label>Tipo de Movimentação</label>
+                        <div class="type-selector">
+                            <input type="radio" id="typeIncome" name="type" value="income" checked>
+                            <label for="typeIncome" class="type-btn income-btn">
+                                <i class="ph ph-arrow-down-left"></i> Receita/Salário
+                            </label>
+
+                            <input type="radio" id="typeFixedExp" name="type" value="expense-fixed">
+                            <label for="typeFixedExp" class="type-btn expense-btn">
+                                <i class="ph ph-push-pin"></i> Gasto Fixo
+                            </label>
+
+                            <input type="radio" id="typeVarExp" name="type" value="expense-variable">
+                            <label for="typeVarExp" class="type-btn expense-btn">
+                                <i class="ph ph-shopping-cart"></i> Gasto Variável
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descInput">Descrição</label>
+                        <input type="text" id="descInput" class="form-control" placeholder="Ex: Salário, Aluguel, Supermercado..." required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="valueInput">Valor (R$)</label>
+                            <input type="number" id="valueInput" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+                        </div>
+                        <div class="form-group half">
+                            <label for="dateInput">Data</label>
+                            <input type="date" id="dateInput" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" id="btnCancelModal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar Movimentação</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
